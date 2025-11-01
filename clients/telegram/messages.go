@@ -1,17 +1,39 @@
 package telegram
 
-const msgHelp = `I can save and keep you pages. Also I can offer you them to read.
+const msgHelp = `Я могу сохранять для вас страницы и предлагать их для чтения.
+Чтобы сохранить страницу, просто отправьте мне ссылку на неё.
+Чтобы получить случайную страницу из вашего списка, отправьте команду /rnd.
+Внимание! После этого эта страница будет удалена из вашего списка!`
 
-In order to save the page, just send me al link to it.
-
-In order to get a random page from your list, send me command /rnd.
-Caution! After that, this page will be removed from your list!`
-
-const msgHello = "Hi there! 👾\n\n" + msgHelp
+const msgHello = "Привет! 👾\n\n" + msgHelp
 
 const (
-	msgUnknownCommand = "Unknown command 🤔"
-	msgNoSavedPages   = "You have no saved pages 🙊"
-	msgSaved          = "Saved! 👌"
-	msgAlreadyExists  = "You have already have this page in your list 🤗"
+	msgUnknownCommand = "Неизвестная команда 🤔"
+	msgNoSavedPages   = "У вас нет сохранённых страниц 🙊"
+	msgSaved          = "Сохранено! 👌"
+	msgAlreadyExists  = "Эта страница уже есть в вашем списке 🤗"
 )
+
+// Список смешных сообщений для команды /lol
+var lolMessages = []string{
+	"😄«Проходимец» — человек, который ведет себя нечестно, обманывает.",
+	"😂 «Олух царя небесного» — человек, который бездумно, по-глупому ведет себя.",
+	"🤣 «Шматок шерсти» — человек, который ведет себя как подлый, ничтожный человек.",
+	"😆 Ты думаешь в энергосберегающем режиме",
+	"😊 Ах ты, мышь волосатая!",
+	"🎭 злыдень писюкавый:)",
+	"😁 Ну и хрен с ним, чище воздух",
+	"😋 ЧУЧА - нечто среднее между чукча и чучело..",
+}
+
+// Список вдохновляющих сообщений для команды /god
+var godMessages = []string{
+	"🌟 Отличная работа! Ты сегодня молодец!",
+	"💪 Ты справляешься замечательно, горжусь тобой!",
+	"👏 Продолжай в том же духе, у тебя всё получается!",
+	"🎉 Ты заслуживаешь похвалы — так держать!",
+	"🥇 Ты настоящий пример для других!",
+	"😊 Спасибо за твои старания — результат впечатляет!",
+	"🙌 Ты растёшь и становишься лучше с каждым днём!",
+	"👍 Все получается благодаря твоему усердию!",
+}

@@ -18,7 +18,7 @@ type Client struct {
 
 const (
 	getUpdatesMethod  = "getUpdates"
-	sendMassageMethod = "sendMessage"
+	sendMessageMethod = "sendMessage"
 )
 
 func NewClient(host string, token string) Client {
@@ -55,7 +55,7 @@ func (c *Client) SendMessage(chatID int, text string) error {
 	q.Add("chat_id", strconv.Itoa(chatID))
 	q.Add("text", text)
 
-	_, err := c.doRequest(sendMassageMethod, q)
+	_, err := c.doPostRequest(sendMessageMethod, q)
 	if err != nil {
 		return e.Wrap("can't send message", err)
 	}
@@ -71,6 +71,31 @@ func (c *Client) doRequest(method string, query url.Values) (data []byte, err er
 		Path:   path.Join(c.basePath, method),
 	}
 	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.URL.RawQuery = query.Encode()
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	return body, nil
+}
+
+func (c *Client) doPostRequest(method string, query url.Values) (data []byte, err error) {
+	defer func() { err = e.WrapError("can't do request", err) }()
+
+	u := url.URL{
+		Scheme: "https",
+		Host:   c.host,
+		Path:   path.Join(c.basePath, method),
+	}
+	req, err := http.NewRequest(http.MethodPost, u.String(), nil)
 	if err != nil {
 		return nil, err
 	}

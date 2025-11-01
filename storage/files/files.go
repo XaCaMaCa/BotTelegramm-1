@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"encoding/gob"
 	"errors"
 	"fmt"
@@ -22,7 +23,7 @@ func New(basePath string) Storage {
 	return Storage{basePath: basePath}
 }
 
-func (s Storage) Save(page *storage.Page) (err error) {
+func (s Storage) Save(ctx context.Context, page *storage.Page) (err error) {
 	defer func() { err = e.WrapError("can't save page", err) }()
 
 	fPath := filepath.Join(s.basePath, page.UserName)
@@ -51,13 +52,15 @@ func (s Storage) Save(page *storage.Page) (err error) {
 	return nil
 }
 
-func (s Storage) PickRandom(userName string) (page *storage.Page, err error) {
+func (s Storage) PickRandom(ctx context.Context, userName string) (page *storage.Page, err error) {
 	defer func() { err = e.WrapError("can't pick random page", err) }()
 
 	path := filepath.Join(s.basePath, userName)
 
-	// 1. check user folder
-	// 2. create folder
+	// Если директория пользователя не существует — сообщаем клиенту, что он еще ничего не сохранял
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		return nil, storage.ErrNoSavedPages
+	}
 
 	files, err := os.ReadDir(path)
 	if err != nil {
@@ -68,15 +71,15 @@ func (s Storage) PickRandom(userName string) (page *storage.Page, err error) {
 		return nil, storage.ErrNoSavedPages
 	}
 
-	rand.Seed(time.Now().UnixNano())
-	n := rand.Intn(len(files))
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	n := rng.Intn(len(files))
 
 	file := files[n]
 
 	return s.decodePage(filepath.Join(path, file.Name()))
 }
 
-func (s Storage) Remove(p *storage.Page) error {
+func (s Storage) Remove(ctx context.Context, p *storage.Page) error {
 	fileName, err := fileName(p)
 	if err != nil {
 		return e.Wrap("can't remove file", err)
@@ -93,7 +96,7 @@ func (s Storage) Remove(p *storage.Page) error {
 	return nil
 }
 
-func (s Storage) IsExists(p *storage.Page) (bool, error) {
+func (s Storage) IsExists(ctx context.Context, p *storage.Page) (bool, error) {
 	fileName, err := fileName(p)
 	if err != nil {
 		return false, e.Wrap("can't check if file exists", err)

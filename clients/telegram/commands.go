@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"math/rand"
 	"my_BotManan/lib/e"
 	"my_BotManan/storage"
 	"net/url"
@@ -14,6 +15,8 @@ const (
 	RndCmd   = "/rnd"
 	HelpCmd  = "/help"
 	StartCmd = "/start"
+	LolCmd   = "/lol"
+	GodCmd   = "/god"
 )
 
 func (p *Processor) doCmd(text string, chatID int, username string) error {
@@ -32,6 +35,10 @@ func (p *Processor) doCmd(text string, chatID int, username string) error {
 		return p.sendHelp(chatID)
 	case StartCmd:
 		return p.sendHello(chatID)
+	case LolCmd:
+		return p.sendLolMessage(chatID)
+	case GodCmd:
+		return p.sendGodMessage(chatID)
 	default:
 		return p.tg.SendMessage(chatID, msgUnknownCommand)
 	}
@@ -88,6 +95,16 @@ func (p *Processor) sendHelp(chatID int) error {
 
 func (p *Processor) sendHello(chatID int) error {
 	return p.tg.SendMessage(chatID, msgHello)
+}
+
+func (p *Processor) sendLolMessage(chatID int) error {
+	randomMsg := lolMessages[rand.Intn(len(lolMessages))]
+	return p.tg.SendMessage(chatID, randomMsg)
+}
+
+func (p *Processor) sendGodMessage(chatID int) error {
+	randomMsg := godMessages[rand.Intn(len(godMessages))]
+	return p.tg.SendMessage(chatID, randomMsg)
 }
 
 func isAddCmd(text string) bool {
